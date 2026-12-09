@@ -238,7 +238,7 @@ body *{visibility:hidden}
 <section id="v-log">
 <div class="chips" id="logChips"></div>
 <div class="list" id="logList"></div>
-<div class="hint">본인이 오늘 남긴 기록은 눌러서 취소할 수 있습니다. 취소하면 재고가 원래대로 돌아가고, 시트에는 취소 기록이 남습니다.</div>
+<div class="hint" id="logHint">본인이 오늘 남긴 기록은 눌러서 취소할 수 있습니다. 취소하면 재고가 원래대로 돌아가고, 시트에는 취소 기록이 남습니다.</div>
 </section>
 <!-- 보고 -->
 <section id="v-report">
@@ -716,7 +716,7 @@ function logRow(l){
 const t = String(l.type);
 const cls = t.startsWith('취소') ? '취소' : t === '신규등록' ? '신규' : t;
 const label = t.startsWith('취소') ? '취소' : t === '신규등록' ? '신규' : t === '실사' ? '재고조사' : t;
-const canCancel = !l.cancelled && !t.startsWith('취소') && t !== '신규등록' && l.user === S.user && String(l.time).slice(0,10) === (S.today || '') ;
+const canCancel = !l.cancelled && !t.startsWith('취소') && t !== '신규등록' && (S.settings.admin || (l.user === S.user && String(l.time).slice(0,10) === (S.today || '')));
 const d = Number(l.delta);
 return `<div class="logrow ${l.cancelled ? 'cancelled' : ''}" ${canCancel ? `data-no="${esc(l.no)}" style="cursor:pointer"` : ''}>
 <span class="badge b-${cls}">${label}</span>
@@ -724,6 +724,7 @@ return `<div class="logrow ${l.cancelled ? 'cancelled' : ''}" ${canCancel ? `dat
 <div class="v">${t === '실사' ? '실제 ' + fmt(l.qty) : (d > 0 ? '+' : '') + fmt(d)}<span>→ ${fmt(l.after)}</span></div></div>`;
 }
 function renderLogs(){
+$('#logHint').textContent = S.settings.admin ? '관리자: 기록을 누르면 수량을 고치거나 취소할 수 있습니다. 원래 기록은 시트에 "취소됨"으로 남습니다.' : '본인이 오늘 남긴 기록은 눌러서 취소할 수 있습니다. 취소하면 재고가 원래대로 돌아가고, 시트에는 취소 기록이 남습니다.';
 const chips = ['전체', ...BOOK_LIST];
 $('#logChips').innerHTML = chips.map(c => `<button class="${S.logBook === c ? 'on' : ''}" data-b="${c}">${c}</button>`).join('');
 $('#logChips').querySelectorAll('button').forEach(b => b.onclick = () => { S.logBook = b.dataset.b; renderLogs(); });
@@ -734,6 +735,28 @@ $('#logList').querySelectorAll('[data-no]').forEach(r => r.onclick = () => cance
 }
 async function cancelLog(no){
 const l = S.logs.find(x => x.no === no); if (!l) return;
+if (S.settings.admin){
+const label = l.type === '실사' ? '재고조사' : l.type;
+openModal(`<h3>기록 고치기</h3><p style="line-height:1.6"><b>${esc(l.name)}</b> · ${esc(label)} ${fmt(l.qty)}<br><small style="color:var(--sub)">${esc(String(l.time).slice(0,16))} · ${esc(l.user)}</small></p>
+<div class="field"><label>바른 수량 (${l.type === '실사' ? '실제 센 수량' : label + ' 수량'})</label><input id="eQty" inputmode="decimal" value="${esc(fmt(l.qty))}"></div>
+<button class="btn big primary" style="margin-top:12px" id="eSave">수량 고치기</button>
+<div class="grid2" style="margin-top:8px"><button class="btn ghost" id="eClose">닫기</button><button class="btn danger" id="eDel">기록 취소</button></div>
+<p class="hint">고치면 원래 기록은 '취소됨'으로 남고, 같은 날짜로 고친 기록이 새로 생깁니다. 재고도 그만큼 맞춰집니다.</p>`);
+$('#eClose').onclick = closeModal;
+$('#eSave').onclick = async () => {
+const q = Number(String($('#eQty').value).trim().replace(/,/g, ''));
+if (isNaN(q) || q < 0) return toast('숫자를 확인해 주세요.', 1);
+closeModal();
+try { const r = await call('api_editLog', no, q, S.user); upsertItems([r.item]); toast('수량을 고쳤습니다.'); await refreshLogs(); }
+catch(e){ toast(e.message, 1); }
+};
+$('#eDel').onclick = async () => {
+closeModal();
+if (!await confirmBox(`<b>${esc(l.name)}</b> ${esc(label)} ${fmt(l.qty)} 기록을 취소할까요?<br>재고가 원래대로 돌아갑니다.`, '기록 취소')) return;
+try { const r = await call('api_cancel', no, S.user); upsertItems([r.item]); toast('취소했습니다.'); await refreshLogs(); } catch(e){ toast(e.message, 1); }
+};
+return;
+}
 if (!await confirmBox(`<b>${esc(l.name)}</b> ${esc(l.type)} ${fmt(l.qty)} 기록을 취소할까요?<br>재고가 원래대로 돌아갑니다.`, '기록 취소')) return;
 try {
 const r = await call('api_cancel', no, S.user);
