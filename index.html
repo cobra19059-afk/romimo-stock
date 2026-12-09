@@ -192,6 +192,7 @@ body *{visibility:hidden}
 <section id="v-home" class="on">
 <div class="hint" style="margin:0 0 10px" id="homeHint">담당 메뉴를 누르세요.</div>
 <div class="menu" id="menuGrid"></div>
+<button class="btn big ghost" style="margin-top:14px" id="addPinBtn">+ 다른 메뉴 열기 (PIN 추가)</button>
 </section>
 <!-- 장부별 화면 -->
 <section id="v-book"><div id="bookArea"></div></section>
@@ -317,10 +318,10 @@ function askPin(wrong){
 return new Promise(res => {
 $('#modal').dataset.lock = '1';
 $('#loading').style.display = 'none';
-openModal(`<h3>PIN 입력</h3><p class="hint">${wrong && S.pin ? 'PIN이 맞지 않습니다. 다시 입력해 주세요.' : '병원에서 정한 PIN 번호를 입력해 주세요.'}</p>
+openModal(`<h3>PIN 입력</h3><p class="hint">${wrong && S.pin ? 'PIN이 맞지 않습니다. 다시 입력해 주세요.' : '담당 메뉴의 PIN 번호를 입력해 주세요.'}</p>
 <div class="field"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"></div>
 <button class="btn big primary" style="margin-top:12px" id="pinOk">확인</button>`);
-setTimeout(() => $('#pinIn').focus(), 50);
+setTimeout(() => $('#pinIn')?.focus(), 50);
 const go = () => { S.pin = $('#pinIn').value.trim(); lsSet('inv_pin', S.pin); delete $('#modal').dataset.lock; closeModal(); res(); };
 $('#pinOk').onclick = go;
 $('#pinIn').onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -333,7 +334,7 @@ openModal(`<h3>누가 사용하시나요?</h3><p class="hint">기록에 담당�
 <div class="names">${staff.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
 <div class="field"><label>목록에 없으면 직접 입력</label><input id="nameIn" value="${esc(S.user)}"></div>
 <button class="btn big primary" style="margin-top:12px" id="nameOk">저장</button>
-<button class="btn big ghost" style="margin-top:8px" id="pinChg">다른 PIN으로 바꾸기</button>`);
+<button class="btn big ghost" style="margin-top:8px" id="pinChg">PIN 다시 입력 (메뉴 전부 닫기)</button>`);
 $('#pinChg').onclick = changePin;
 const set = n => { n = String(n||'').trim(); if (!n) return toast('이름을 입력해 주세요.', 1); S.user = n; lsSet('inv_user', n); $('#whoBtn').textContent = n; closeModal(); res(); };
 document.querySelectorAll('.names button').forEach(b => b.onclick = () => set(b.dataset.n));
@@ -347,7 +348,7 @@ await askPin(); location.reload();
 $('#whoBtn').onclick = () => {
 if (S.settings.me){
 openModal(`<h3>${esc(S.settings.me)}</h3><p class="hint">담당 메뉴: ${esc((S.settings.books||[]).join(', '))}<br>PIN으로 이름이 정해져 있습니다. 다른 사람이 쓰려면 PIN을 바꾸세요.</p>
-<button class="btn big primary" style="margin-top:12px" id="pinChg">다른 PIN으로 바꾸기</button>
+<button class="btn big primary" style="margin-top:12px" id="pinChg">PIN 다시 입력 (메뉴 전부 닫기)</button>
 <button class="btn big ghost" style="margin-top:8px" onclick="closeModal()">닫기</button>`);
 $('#pinChg').onclick = changePin;
 } else askName();
@@ -807,7 +808,8 @@ if (st.me){ S.user = st.me; lsSet('inv_user', st.me); }
 const natId = (a, b) => String(a.id).localeCompare(String(b.id), 'en', {numeric: true});
 const md = t => { const m = String(t||'').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${+m[1]}/${+m[2]}` : ''; };
 function renderHome(){
-$('#homeHint').textContent = S.settings.me ? `${S.settings.me}님 담당 메뉴입니다.` : '담당 메뉴를 누르세요.';
+$('#homeHint').textContent = '메뉴를 누르세요.';
+$('#addPinBtn').style.display = S.settings.admin || BOOK_LIST.length >= ALL_BOOKS.length ? 'none' : '';
 $('#menuGrid').innerHTML = BOOK_LIST.map(b => {
 const its = S.items.filter(i => i.book === b);
 const low = its.filter(isLow).length, ex = its.filter(i => expState(i)).length;
@@ -815,6 +817,29 @@ return `<button data-b="${esc(b)}" class="${DAILY.includes(b) ? 'daily' : ''}"><
 }).join('') || '<div class="empty">담당 메뉴가 없습니다. 관리자에게 PIN 메뉴를 확인해 주세요.</div>';
 document.querySelectorAll('#menuGrid button').forEach(b => b.onclick = () => openBook(b.dataset.b));
 }
+async function addPin(){
+openModal(`<h3>다른 메뉴 열기</h3><p class="hint">열고 싶은 메뉴의 PIN을 입력하세요. 지금 열린 메뉴는 그대로 남습니다.</p>
+<div class="field"><input id="addPinIn" type="password" inputmode="numeric" autocomplete="off"></div>
+<div class="grid2" style="margin-top:12px"><button class="btn ghost" id="apNo">취소</button><button class="btn primary" id="apOk">확인</button></div>`);
+setTimeout(() => $('#addPinIn')?.focus(), 50);
+$('#apNo').onclick = closeModal;
+const go = async () => {
+const np = $('#addPinIn').value.trim(); if (!np) return;
+closeModal();
+const old = S.pin, before = BOOK_LIST.length;
+S.pin = old ? old + ',' + np : np;
+try {
+const d = await call('api_bootstrap');
+if ((d.settings.books || []).length <= before) { S.pin = old; return toast('맞지 않는 PIN이거나 이미 열린 메뉴입니다.', 1); }
+lsSet('inv_pin', S.pin);
+S.items = d.items; S.logs = d.logs; S.settings = d.settings; S.today = d.today; applyAuth(d.settings);
+renderCount(); renderHome(); toast('메뉴를 열었습니다.');
+} catch(e){ S.pin = old; toast(e.message, 1); }
+};
+$('#apOk').onclick = go;
+$('#addPinIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+$('#addPinBtn').onclick = addPin;
 function openBook(b){ S.curBook = b; goView('book'); bookHome(); window.scrollTo(0, 0); }
 function bookHead(title, back){
 return `<div class="bkhead"><button class="back" id="bkBack">‹ ${back === 'home' ? '메뉴' : esc(S.curBook)}</button><h2>${esc(title)}</h2></div>`;
