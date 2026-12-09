@@ -125,6 +125,7 @@ table.rep td:first-child,table.rep th:first-child{text-align:left;white-space:no
 .codechip button{color:var(--bad);font-weight:700;padding:0 2px}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .names button{padding:10px 16px;border-radius:12px;background:#eef2f7;font-weight:600}
+.names button.on{background:var(--navy);color:#fff}
 .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:90;flex-direction:column;gap:12px;color:var(--sub)}
 .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--navy);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -842,6 +843,23 @@ $('#aCount').onclick = countScreen;
 $('#aXls').onclick = () => daily ? exportMonth() : exportCount();
 $('#aStock').onclick = () => { S.book = b; goView('stock'); };
 }
+/* 저장할 때마다 누가 했는지 확인 */
+function confirmWho(msg, okText){
+return new Promise(res => {
+const staff = S.settings.staff || [];
+openModal(`<h3>저장 확인</h3><p style="line-height:1.6">${msg}</p>
+<div class="field"><label>누가 했나요?</label></div>
+<div class="names">${staff.map(n => `<button data-n="${esc(n)}" class="${n === S.user ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
+<div class="field"><input id="whoIn" value="${esc(S.user)}" placeholder="이름 직접 입력"></div>
+<div class="grid2" style="margin-top:14px"><button class="btn ghost" id="cNo">취소</button><button class="btn primary" id="cYes">${esc(okText||'저장')}</button></div>`);
+document.querySelectorAll('#sheet .names button').forEach(b => b.onclick = () => { $('#whoIn').value = b.dataset.n; document.querySelectorAll('#sheet .names button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#cNo').onclick = () => { closeModal(); res(false); };
+$('#cYes').onclick = () => {
+const n = $('#whoIn').value.trim(); if (!n) return toast('이름을 넣어 주세요.', 1);
+S.user = n; lsSet('inv_user', n); $('#whoBtn').textContent = n; closeModal(); res(true);
+};
+});
+}
 /* ---- 재고조사(체크리스트) ---- */
 function loadDraft(b){ try { return JSON.parse(lsGet('inv_draft_' + b) || '{}'); } catch(e){ return {}; } }
 function saveDraft(b, d){ lsSet('inv_draft_' + b, JSON.stringify(d)); }
@@ -907,8 +925,7 @@ if (cnt !== '') { entries.push({id: x.id, type: '실사', qty: cnt, note: '2주 
 if (bad) return toast(`${bad}: 숫자를 확인해 주세요.`, 1);
 if (!entries.length) return toast('입력한 수량이 없습니다.', 1);
 const miss = info.length - n;
-if (!(await confirmBox(`${n}개 품목의 재고조사를 저장할까요?${miss ? `<br><small style="color:var(--sub)">입력하지 않은 ${miss}개는 이번 조사에서 빠집니다.</small>` : ''}`, '저장'))) return;
-if (!S.user) await askName();
+if (!(await confirmWho(`${n}개 품목의 재고조사를 저장합니다.${miss ? `<br><small style="color:var(--sub)">입력하지 않은 ${miss}개는 이번 조사에서 빠집니다.</small>` : ''}`))) return;
 $('#cSave').disabled = true;
 try {
 const r = await call('api_transact', entries, S.user);
@@ -970,7 +987,7 @@ entries.push({id: el.dataset.id, type: x.dataset.t, qty: n, date});
 }));
 if (bad) return toast(`${bad}: 숫자를 확인해 주세요.`, 1);
 if (!entries.length) return toast('입력한 수량이 없습니다.', 1);
-if (!S.user) await askName();
+if (!(await confirmWho(`${md(date)} ${entries.length}건을 저장합니다.`))) return;
 $('#dSave').disabled = true;
 try {
 const r = await call('api_transact', entries, S.user);
