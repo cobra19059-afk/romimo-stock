@@ -136,6 +136,37 @@ table.rep td:first-child,table.rep th:first-child{text-align:left;white-space:no
 .label span{font-size:10px;color:#667085}
 .checkgrid{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
 .checkgrid label{display:flex;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{background:#fff;border-radius:16px;padding:18px 14px;text-align:left;box-shadow:0 1px 2px rgba(16,24,40,.08);border-left:6px solid var(--navy);min-height:104px;display:flex;flex-direction:column;gap:4px}
+.menu button b{font-size:18px}
+.menu button span{font-size:12.5px;color:var(--sub);line-height:1.4}
+.menu button.daily{border-left-color:var(--count)}
+.bkhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.bkhead h2{flex:1;margin:0;font-size:19px}
+.bkhead .back{padding:8px 12px;border-radius:10px;background:#fff;font-weight:700;color:var(--navy);box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.acts{display:grid;gap:10px}
+.acts .btn{justify-content:flex-start;padding:16px;font-size:16px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06);flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.acts .btn small{font-weight:400;font-size:12.5px;color:var(--sub)}
+.acts .btn.primary{background:var(--navy);color:#fff}
+.acts .btn.primary small{color:rgba(255,255,255,.75)}
+.crow{background:#fff;padding:11px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.crow:last-child{border-bottom:0}
+.crow .nm{flex:1;min-width:0}
+.crow .nm b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.crow .nm span{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.4}
+.crow .nm em{font-style:normal;color:var(--warn);font-weight:700}
+.crow .in{display:flex;gap:6px;flex:none}
+.crow .in label{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--sub);gap:2px}
+.crow .in input{width:58px;padding:9px 4px;border:1px solid var(--line);border-radius:9px;text-align:center;font-size:16px;font-weight:700;background:#fff}
+.crow .in input.cnt{width:70px;border-color:#c4b5fd;background:#faf5ff}
+.crow .in input.filled{border-color:var(--navy);background:#eef2ff}
+.crow.done{background:#f8fafc}
+.crow.done .nm b::after{content:" ✓";color:var(--in)}
+.savebar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));margin-top:12px;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;z-index:5}
+.savebar .prog{flex:1;font-size:13px;color:var(--sub)}
+.savebar .btn{padding:14px 22px;font-size:16px}
+.datebar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.datebar input{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 @media print{
 body *{visibility:hidden}
 #printArea,#printArea *{visibility:visible}
@@ -157,7 +188,13 @@ body *{visibility:hidden}
 <button class="who" id="whoBtn">이름 선택</button>
 </header>
 <!-- 스캔 -->
-<section id="v-scan" class="on">
+<section id="v-home" class="on">
+<div class="hint" style="margin:0 0 10px" id="homeHint">담당 메뉴를 누르세요.</div>
+<div class="menu" id="menuGrid"></div>
+</section>
+<!-- 장부별 화면 -->
+<section id="v-book"><div id="bookArea"></div></section>
+<section id="v-scan">
 <div class="seg" id="modeSeg">
 <button data-m="사용" class="on">사용</button>
 <button data-m="입고">입고</button>
@@ -216,7 +253,8 @@ body *{visibility:hidden}
 </section>
 </div>
 <nav class="tabs"><div class="in">
-<button data-v="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>스캔</button>
+<button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>메뉴</button>
+<button data-v="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>스캔</button>
 <button data-v="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>재고</button>
 <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>기록</button>
 <button data-v="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>보고</button>
@@ -232,7 +270,10 @@ book: '전체', logBook: '전체', repBook: '전체', report: null,
 user: lsGet('inv_user') || '', pin: lsGet('inv_pin') || '',
 scanner: null, camOn: false, lastScan: {t: '', at: 0}
 };
-const BOOK_LIST = ['수술실', 'C-Tip', '식모기', '소모품'];
+const ALL_BOOKS = ['수술실', '소모품', '온라인주문', 'C-Tip', '식모기'];
+let BOOK_LIST = ALL_BOOKS.slice();
+const DAILY = ['C-Tip', '식모기'];
+const BOOK_DESC = {'수술실': '의약품·수술실 물품', '소모품': '데스크 소모품', '온라인주문': '온라인 주문 물품', 'C-Tip': 'C-Tip 펀치', '식모기': '식모기 바디·니들'};
 const nameCat = n => { const c = String(n||'').trim().charAt(0); return /\d/.test(c) ? 0 : /[가-힣ㄱ-ㅎ]/.test(c) ? 1 : /[A-Za-z]/.test(c) ? 2 : 3; };
 const cmpName = (a, b) => (nameCat(a.name) - nameCat(b.name)) || String(a.name).trim().localeCompare(String(b.name).trim(), 'ko', {numeric: true, sensitivity: 'base'});
 const bookIdx = b => { const i = BOOK_LIST.indexOf(b); return i < 0 ? 99 : i; };
@@ -290,13 +331,26 @@ const staff = S.settings.staff || [];
 openModal(`<h3>누가 사용하시나요?</h3><p class="hint">기록에 담당자로 남습니다. 이 휴대폰에 저장되어 다음부터는 묻지 않습니다.</p>
 <div class="names">${staff.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
 <div class="field"><label>목록에 없으면 직접 입력</label><input id="nameIn" value="${esc(S.user)}"></div>
-<button class="btn big primary" style="margin-top:12px" id="nameOk">저장</button>`);
+<button class="btn big primary" style="margin-top:12px" id="nameOk">저장</button>
+<button class="btn big ghost" style="margin-top:8px" id="pinChg">다른 PIN으로 바꾸기</button>`);
+$('#pinChg').onclick = changePin;
 const set = n => { n = String(n||'').trim(); if (!n) return toast('이름을 입력해 주세요.', 1); S.user = n; lsSet('inv_user', n); $('#whoBtn').textContent = n; closeModal(); res(); };
 document.querySelectorAll('.names button').forEach(b => b.onclick = () => set(b.dataset.n));
 $('#nameOk').onclick = () => set($('#nameIn').value);
 });
 }
-$('#whoBtn').onclick = () => askName();
+async function changePin(){
+closeModal(); S.pin = ''; lsSet('inv_pin', ''); lsSet('inv_user', ''); S.user = '';
+await askPin(); location.reload();
+}
+$('#whoBtn').onclick = () => {
+if (S.settings.me){
+openModal(`<h3>${esc(S.settings.me)}</h3><p class="hint">담당 메뉴: ${esc((S.settings.books||[]).join(', '))}<br>PIN으로 이름이 정해져 있습니다. 다른 사람이 쓰려면 PIN을 바꾸세요.</p>
+<button class="btn big primary" style="margin-top:12px" id="pinChg">다른 PIN으로 바꾸기</button>
+<button class="btn big ghost" style="margin-top:8px" onclick="closeModal()">닫기</button>`);
+$('#pinChg').onclick = changePin;
+} else askName();
+};
 /* ============ 공통 계산 ============ */
 function daysLeft(exp){
 if (!exp) return null;
@@ -581,7 +635,7 @@ if ($('#dLogs')) $('#dLogs').innerHTML = logs.length ? logs.slice(0, 30).map(log
 }
 function itemForm(it, preset){
 const isNew = !it;
-it = it ? JSON.parse(JSON.stringify(it)) : Object.assign({book: S.book && BOOK_LIST.includes(S.book) ? S.book : '소모품', name: '', unit: '개', stock: 0, min: '', location: '', vendor: '', price: '', cycle: '', expiry: '', owner: '', memo: '', barcodes: []}, preset || {});
+it = it ? JSON.parse(JSON.stringify(it)) : Object.assign({book: S.book && BOOK_LIST.includes(S.book) ? S.book : (S.curBook || BOOK_LIST[0]), name: '', unit: '개', stock: 0, min: '', location: '', vendor: '', price: '', cycle: '', expiry: '', owner: '', memo: '', barcodes: []}, preset || {});
 const f = (k, label, type) => `<div class="field"><label>${label}</label><input id="f_${k}" type="${type||'text'}" value="${esc(it[k])}"></div>`;
 openModal(`<button class="x" id="fX">×</button><h3>${isNew ? '새 품목 등록' : '품목 정보 수정'}</h3>
 <div class="field"><label>장부</label><select id="f_book">${BOOK_LIST.map(b => `<option ${it.book === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
@@ -727,6 +781,7 @@ if (v !== 'scan') stopCam();
 if (v === 'stock'){ renderStock(); refreshAll(); }
 if (v === 'log'){ renderLogs(); refreshLogs(); }
 if (v === 'report'){ renderReport(); if (!S.report) loadReport(); }
+if (v === 'home') renderHome();
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { goView(b.dataset.v); window.scrollTo(0, 0); });
 /* 다른 직원이 바꾼 재고를 반영 (20초에 한 번까지) */
@@ -736,19 +791,253 @@ if (Date.now() - lastRefresh < 20000) return;
 lastRefresh = Date.now();
 try {
 const d = await call('api_bootstrap');
-S.items = d.items; S.logs = d.logs; S.today = d.today; renderCount();
+S.items = d.items; S.logs = d.logs; S.today = d.today; S.settings = d.settings; applyAuth(d.settings); renderCount();
+if ($('#v-home').classList.contains('on')) renderHome();
 if ($('#v-stock').classList.contains('on')) renderStock();
 } catch(e){}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });
+
+/* ============ 메뉴 · 장부별 화면 ============ */
+function applyAuth(st){
+BOOK_LIST = ALL_BOOKS.filter(b => (st.books || ALL_BOOKS).includes(b));
+if (st.me){ S.user = st.me; lsSet('inv_user', st.me); }
+}
+const natId = (a, b) => String(a.id).localeCompare(String(b.id), 'en', {numeric: true});
+const md = t => { const m = String(t||'').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${+m[1]}/${+m[2]}` : ''; };
+function renderHome(){
+$('#homeHint').textContent = S.settings.me ? `${S.settings.me}님 담당 메뉴입니다.` : '담당 메뉴를 누르세요.';
+$('#menuGrid').innerHTML = BOOK_LIST.map(b => {
+const its = S.items.filter(i => i.book === b);
+const low = its.filter(isLow).length, ex = its.filter(i => expState(i)).length;
+return `<button data-b="${esc(b)}" class="${DAILY.includes(b) ? 'daily' : ''}"><b>${esc(b)}</b><span>${esc(BOOK_DESC[b]||'')}<br>${its.length}개 품목 · ${DAILY.includes(b) ? '매일 사용량' : '2주 재고조사'}${low ? ` · <em style="color:var(--bad);font-style:normal">부족 ${low}</em>` : ''}${ex ? ` · <em style="color:var(--warn);font-style:normal">기한 ${ex}</em>` : ''}</span></button>`;
+}).join('') || '<div class="empty">담당 메뉴가 없습니다. 관리자에게 PIN 메뉴를 확인해 주세요.</div>';
+document.querySelectorAll('#menuGrid button').forEach(b => b.onclick = () => openBook(b.dataset.b));
+}
+function openBook(b){ S.curBook = b; goView('book'); bookHome(); window.scrollTo(0, 0); }
+function bookHead(title, back){
+return `<div class="bkhead"><button class="back" id="bkBack">‹ ${back === 'home' ? '메뉴' : esc(S.curBook)}</button><h2>${esc(title)}</h2></div>`;
+}
+function bindBack(back, guard){
+$('#bkBack').onclick = async () => {
+if (guard && !(await guard())) return;
+if (back === 'home') goView('home'); else bookHome();
+window.scrollTo(0, 0);
+};
+}
+function bookHome(){
+const b = S.curBook, daily = DAILY.includes(b);
+const draft = loadDraft(b), dn = Object.values(draft).filter(v => v.cnt !== '' && v.cnt != null).length;
+$('#bookArea').innerHTML = bookHead(b, 'home') + `<div class="acts">
+${daily ? `<button class="btn primary" id="aDaily">오늘 사용량 입력<small>입고 · 사용 · 파손을 날짜별로</small></button>` : ''}
+<button class="btn ${daily ? '' : 'primary'}" id="aCount">재고조사 ${dn ? '이어서 하기' : '시작'}<small>${dn ? `입력 중 ${dn}개 저장되어 있음 · ` : ''}품목마다 실제 수량을 세어 입력</small></button>
+${daily ? '' : `<button class="btn" id="aIn">입고 기록<small>물건이 들어왔을 때 수량 입력 (선택)</small></button>`}
+<button class="btn" id="aXls">엑셀 받기<small>${daily ? '월별 요약 + 일별 기록' : '최근 재고조사 결과 (지난 조사와 비교)'}</small></button>
+<button class="btn" id="aStock">재고 목록 보기<small>현재 재고 · 부족 · 유통기한</small></button>
+</div>`;
+bindBack('home');
+if (daily) $('#aDaily').onclick = () => dailyScreen(['입고', '사용', '파손']);
+else $('#aIn').onclick = () => dailyScreen(['입고']);
+$('#aCount').onclick = countScreen;
+$('#aXls').onclick = () => daily ? exportMonth() : exportCount();
+$('#aStock').onclick = () => { S.book = b; goView('stock'); };
+}
+/* ---- 재고조사(체크리스트) ---- */
+function loadDraft(b){ try { return JSON.parse(lsGet('inv_draft_' + b) || '{}'); } catch(e){ return {}; } }
+function saveDraft(b, d){ lsSet('inv_draft_' + b, JSON.stringify(d)); }
+async function countScreen(){
+const b = S.curBook;
+$('#bookArea').innerHTML = bookHead('재고조사') + '<div class="empty">불러오는 중…</div>';
+bindBack('book');
+let info;
+try { info = await call('api_countInfo', b); } catch(e){ $('#bookArea').innerHTML = bookHead('재고조사') + `<div class="empty">${esc(e.message)}</div>`; bindBack('book'); return; }
+info.sort(natId);
+const draft = loadDraft(b);
+const row = x => {
+const d = draft[x.id] || {};
+const last = x.last ? `지난 조사 ${md(x.last.time)} <b>${fmt(x.last.qty)}${esc(x.unit)}</b>` : '지난 조사 없음';
+const sin = x.since.in ? ` · 이후 입고 +${fmt(x.since.in)}` : '';
+return `<div class="crow" data-id="${esc(x.id)}"><div class="nm"><b>${esc(x.name)}</b><span>${last}${sin} · 장부 ${fmt(x.stock)}${x.expiry ? ` · 기한 ${esc(x.expiry)}` : ''}<em class="warn"></em></span></div>
+<div class="in"><label>입고<input class="add" inputmode="decimal" value="${esc(d.add ?? '')}" placeholder="0"></label><label>이번 재고<input class="cnt" inputmode="decimal" value="${esc(d.cnt ?? '')}" placeholder="-"></label></div></div>`;
+};
+$('#bookArea').innerHTML = bookHead('재고조사') + `<div class="hint" style="margin:0 0 10px">선반에서 센 수량을 <b>이번 재고</b>에 넣으세요. 지난 조사 뒤에 들어온 물건 중 아직 기록 안 된 것이 있으면 <b>입고</b>에 넣으세요. 입력한 내용은 이 휴대폰에 자동 보관되어, 중간에 나갔다 와도 이어서 할 수 있습니다.</div>
+<div class="search" style="margin:0 0 10px"><input id="cq" placeholder="품목 찾기" autocomplete="off"></div>
+<div class="list" id="cList">${info.map(row).join('')}</div>
+<div class="savebar"><div class="prog" id="cProg"></div><button class="btn primary" id="cSave">저장</button></div>`;
+bindBack('book');
+const byId = Object.fromEntries(info.map(x => [x.id, x]));
+const numOrEmpty = v => { v = String(v).trim().replace(/,/g, ''); if (v === '') return ''; const n = Number(v); return isNaN(n) || n < 0 ? NaN : n; };
+const update = el => {
+const x = byId[el.dataset.id], add = numOrEmpty(el.querySelector('.add').value), cnt = numOrEmpty(el.querySelector('.cnt').value);
+el.querySelector('.add').classList.toggle('filled', add !== '' && add > 0);
+el.querySelector('.cnt').classList.toggle('filled', cnt !== '');
+el.classList.toggle('done', cnt !== '' && !isNaN(cnt));
+let w = '';
+if (isNaN(cnt) || isNaN(add)) w = ' · 숫자를 확인하세요';
+else if (cnt !== '') {
+const base = (x.last ? x.last.qty : x.stock) + x.since.in + (add || 0) - x.since.use - x.since.broken;
+if (cnt > base + 1e-9) w = ` · ${x.last ? '지난 조사' : '장부'}보다 ${fmt(cnt - base)} 많음 (입고 빠짐?)`;
+}
+el.querySelector('.warn').textContent = w;
+};
+const prog = () => {
+const d = loadDraft(b), n = info.filter(x => d[x.id] && d[x.id].cnt !== '' && d[x.id].cnt != null).length;
+$('#cProg').innerHTML = `입력 <b>${n}</b> / ${info.length}`;
+};
+document.querySelectorAll('#cList .crow').forEach(el => {
+update(el);
+el.querySelectorAll('input').forEach(inp => {
+inp.oninput = () => { const d = loadDraft(b); d[el.dataset.id] = {add: el.querySelector('.add').value.trim(), cnt: el.querySelector('.cnt').value.trim()}; if (!d[el.dataset.id].add && !d[el.dataset.id].cnt) delete d[el.dataset.id]; saveDraft(b, d); update(el); prog(); };
+inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); const all = [...document.querySelectorAll('#cList input.cnt')]; const i = all.indexOf(el.querySelector('.cnt')); if (all[i+1]) all[i+1].focus(); else inp.blur(); } };
+});
+});
+prog();
+$('#cq').oninput = () => { const q = normSearch($('#cq').value); document.querySelectorAll('#cList .crow').forEach(el => { el.style.display = !q || normSearch(byId[el.dataset.id].name).includes(q) ? '' : 'none'; }); };
+$('#cSave').onclick = async () => {
+const d = loadDraft(b), entries = [];
+let bad = '', n = 0;
+info.forEach(x => {
+const v = d[x.id]; if (!v) return;
+const add = numOrEmpty(v.add || ''), cnt = numOrEmpty(v.cnt ?? '');
+if (isNaN(add) || isNaN(cnt)) { bad = x.name; return; }
+if (cnt === '' && add === '') return;
+if (add !== '' && add > 0) entries.push({id: x.id, type: '입고', qty: add, note: '재고조사 때 입력'});
+if (cnt !== '') { entries.push({id: x.id, type: '실사', qty: cnt, note: '2주 재고조사'}); n++; }
+});
+if (bad) return toast(`${bad}: 숫자를 확인해 주세요.`, 1);
+if (!entries.length) return toast('입력한 수량이 없습니다.', 1);
+const miss = info.length - n;
+if (!(await confirmBox(`${n}개 품목의 재고조사를 저장할까요?${miss ? `<br><small style="color:var(--sub)">입력하지 않은 ${miss}개는 이번 조사에서 빠집니다.</small>` : ''}`, '저장'))) return;
+if (!S.user) await askName();
+$('#cSave').disabled = true;
+try {
+const r = await call('api_transact', entries, S.user);
+upsertItems(r.items); saveDraft(b, {});
+toast(`재고조사 ${n}개 저장했습니다.`);
+countResult();
+} catch(e){ toast(e.message, 1); $('#cSave').disabled = false; }
+};
+}
+async function countResult(){
+const b = S.curBook;
+$('#bookArea').innerHTML = bookHead('재고조사 결과') + '<div class="empty">불러오는 중…</div>';
+bindBack('book');
+const info = (await call('api_countInfo', b)).sort(natId);
+const all = countRows(info), lastDay = all.map(r => r.lastTime).filter(Boolean).sort().pop();
+const rows = all.filter(r => r.lastTime && r.lastTime === lastDay);
+$('#bookArea').innerHTML = bookHead('재고조사 결과') + `<div class="repwrap"><table class="rep"><tr><th>품목</th><th>지난</th><th>입고</th><th>사용</th><th>이번</th></tr>
+${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.prevQty === '' ? '-' : fmt(r.prevQty)}</td><td>${fmt(r.in)}</td><td>${r.used === '' ? '-' : fmt(r.used)}</td><td><b>${fmt(r.lastQty)}</b></td></tr>`).join('')}</table></div>
+<div class="hint">사용 = 지난 재고 + 입고 − 이번 재고 (기존 엑셀 공식과 같습니다)</div>
+<button class="btn big primary" style="margin-top:12px" id="rXls">엑셀 받기</button>`;
+bindBack('book');
+$('#rXls').onclick = exportCount;
+}
+function countRows(info){
+return info.map(x => {
+const prevQty = x.prev ? x.prev.qty : '';
+const inn = x.between ? x.between.in : 0;
+const used = x.prev && x.last ? Math.round((x.prev.qty + inn - x.last.qty) * 100) / 100 : '';
+return {id: x.id, name: x.name, unit: x.unit, prevTime: x.prev ? String(x.prev.time).slice(0, 10) : '', prevQty, in: inn, used,
+lastTime: x.last ? String(x.last.time).slice(0, 10) : '', lastQty: x.last ? x.last.qty : '', user: x.last ? x.last.user : '', expiry: x.expiry || '', stock: x.stock};
+});
+}
+/* ---- 날짜별 입력 (입고 / 사용 / 파손) ---- */
+async function dailyScreen(cols){
+const b = S.curBook, title = cols.length === 1 ? '입고 기록' : '사용량 입력';
+const date = S.dailyDate || S.today;
+$('#bookArea').innerHTML = bookHead(title) + `<div class="datebar"><span>날짜</span><input type="date" id="dDate" value="${esc(date)}" max="${esc(S.today)}"></div><div id="dBody"><div class="empty">불러오는 중…</div></div>`;
+bindBack('book');
+$('#dDate').onchange = () => { S.dailyDate = $('#dDate').value || S.today; dailyScreen(cols); };
+let logs = [];
+try { logs = await call('api_logs', {book: b, date, limit: 2000}); } catch(e){ $('#dBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+const done = {};
+logs.filter(l => !l.cancelled && !l.type.startsWith('취소')).forEach(l => { (done[l.id] = done[l.id] || {})[l.type] = (done[l.id][l.type] || 0) + l.qty; });
+const its = S.items.filter(i => i.book === b).sort(natId);
+const sumTxt = id => { const d = done[id]; if (!d) return ''; return ' · 이날 기록: ' + ['입고', '사용', '파손', '실사'].filter(t => d[t] != null).map(t => `${t === '실사' ? '조사' : t} ${fmt(d[t])}`).join(', '); };
+$('#dBody').innerHTML = `<div class="hint" style="margin:0 0 10px">${cols.length === 1 ? '들어온 수량을 넣고 저장하세요. 거래명세서가 없어도 됩니다.' : '그날 쓴 수량을 넣고 저장하세요. 이미 저장한 건 "이날 기록"에 보입니다.'}</div>
+<div class="search" style="margin:0 0 10px"><input id="dq" placeholder="품목 찾기" autocomplete="off"></div>
+<div class="list" id="dList">${its.map(i => `<div class="crow" data-id="${esc(i.id)}"><div class="nm"><b>${esc(i.name)}</b><span>현재 ${fmt(i.stock)}${esc(i.unit)}${esc(sumTxt(i.id))}</span></div><div class="in">${cols.map(c => `<label>${c}<input data-t="${c}" inputmode="decimal" placeholder="0"></label>`).join('')}</div></div>`).join('')}</div>
+<div class="savebar"><div class="prog" id="dProg">입력 0개</div><button class="btn primary" id="dSave">저장</button></div>`;
+const prog = () => { const n = [...document.querySelectorAll('#dList input')].filter(x => x.value.trim()).length; $('#dProg').innerHTML = `입력 <b>${n}</b>칸`; };
+document.querySelectorAll('#dList input').forEach(x => x.oninput = () => { x.classList.toggle('filled', !!x.value.trim()); prog(); });
+$('#dq').oninput = () => { const q = normSearch($('#dq').value); document.querySelectorAll('#dList .crow').forEach(el => { const it = S.items.find(i => i.id === el.dataset.id); el.style.display = !q || normSearch(it.name).includes(q) ? '' : 'none'; }); };
+$('#dSave').onclick = async () => {
+const entries = []; let bad = '';
+document.querySelectorAll('#dList .crow').forEach(el => el.querySelectorAll('input').forEach(x => {
+const v = x.value.trim().replace(/,/g, ''); if (!v) return;
+const n = Number(v); if (isNaN(n) || n <= 0) { bad = S.items.find(i => i.id === el.dataset.id).name; return; }
+entries.push({id: el.dataset.id, type: x.dataset.t, qty: n, date});
+}));
+if (bad) return toast(`${bad}: 숫자를 확인해 주세요.`, 1);
+if (!entries.length) return toast('입력한 수량이 없습니다.', 1);
+if (!S.user) await askName();
+$('#dSave').disabled = true;
+try {
+const r = await call('api_transact', entries, S.user);
+upsertItems(r.items);
+toast(`${md(date)} ${entries.length}건 저장했습니다.`);
+dailyScreen(cols);
+} catch(e){ toast(e.message, 1); $('#dSave').disabled = false; }
+};
+}
+/* ---- 엑셀 ---- */
+function loadXLSX(){
+if (window.XLSX) return Promise.resolve();
+return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')); document.head.appendChild(sc); });
+}
+function saveXlsx(sheets, name){
+const wb = XLSX.utils.book_new();
+sheets.forEach(([title, aoa, widths]) => { const ws = XLSX.utils.aoa_to_sheet(aoa); if (widths) ws['!cols'] = widths.map(w => ({wch: w})); XLSX.utils.book_append_sheet(wb, ws, title); });
+XLSX.writeFile(wb, name);
+}
+async function exportCount(){
+const b = S.curBook;
+try {
+toast('엑셀 만드는 중…');
+await loadXLSX();
+const rows = countRows((await call('api_countInfo', b)).sort(natId));
+const last = rows.map(r => r.lastTime).filter(Boolean).sort().pop() || S.today;
+const aoa = [[`재고관리 관리표 (${b}) — 재고조사 ${last}`], [], ['품명', '단위', '지난 조사일', '지난 재고', '구매수량(입고)', '사용량', '이번 조사일', '재고수량', '유효기간', '조사자']];
+rows.forEach(r => aoa.push([r.name, r.unit, r.prevTime, r.prevQty, r.in, r.used, r.lastTime, r.lastQty, r.expiry, r.user]));
+aoa.push([], ['사용량 = 지난 재고 + 구매수량 − 재고수량']);
+saveXlsx([[`${last.slice(2).replace(/-/g, '.')} 조사`, aoa, [22, 6, 11, 9, 13, 9, 11, 9, 11, 8]]], `${b}_재고조사_${last}.xlsx`);
+} catch(e){ toast(e.message, 1); }
+}
+async function exportMonth(){
+const b = S.curBook;
+openModal(`<h3>엑셀 받기 — ${esc(b)}</h3><div class="field"><label>월</label><input type="month" id="xYm" value="${esc((S.today||'').slice(0, 7))}"></div>
+<button class="btn big primary" style="margin-top:12px" id="xGo">받기</button>`);
+$('#xGo').onclick = async () => {
+const ym = $('#xYm').value; if (!ym) return;
+closeModal();
+try {
+toast('엑셀 만드는 중…');
+await loadXLSX();
+const rep = (await call('api_monthReport', ym)).filter(r => r.book === b).sort(natId);
+const logs = (await call('api_logs', {book: b, ym, limit: 20000})).filter(l => !l.cancelled && !l.type.startsWith('취소')).reverse();
+const sum = [[`${b} ${ym} 월 요약`], [], ['품목', '단위', '이월재고', '입고', '사용', '파손', '재고조사 조정', '월말재고']];
+rep.forEach(r => sum.push([r.name, r.unit, r.start, r.in, r.use, r.broken, r.adjust, r.end]));
+const names = rep.map(r => r.name), ids = rep.map(r => r.id);
+const day = [[`${b} ${ym} 일별 기록`], [], ['날짜', '구분', ...names]];
+const by = {};
+logs.forEach(l => { const k = String(l.time).slice(0, 10) + '|' + l.type; (by[k] = by[k] || {})[l.id] = (by[k][l.id] || 0) + l.qty; });
+const order = ['입고', '사용', '파손', '실사', '신규등록'];
+Object.keys(by).sort((a, c) => { const [da, ta] = a.split('|'), [dc, tc] = c.split('|'); return da.localeCompare(dc) || order.indexOf(ta) - order.indexOf(tc); }).forEach(k => {
+const [d, t] = k.split('|'); day.push([d, t === '실사' ? '재고조사' : t, ...ids.map(id => by[k][id] ?? '')]);
+});
+saveXlsx([['월 요약', sum, [22, 6, 9, 8, 8, 8, 12, 9]], ['일별', day, [11, 9, ...names.map(() => 9)]]], `${b}_${ym}.xlsx`);
+} catch(e){ toast(e.message, 1); }
+};
+}
 /* ============ 시작 ============ */
 async function boot(){
 try {
 const d = await call('api_bootstrap');
 S.items = d.items; S.logs = d.logs; S.settings = d.settings; S.today = d.today; lastRefresh = Date.now();
+applyAuth(d.settings);
 $('#ym').value = d.today.slice(0, 7);
 $('#loading').style.display = 'none';
-renderCount();
+renderCount(); renderHome();
 if (S.user) $('#whoBtn').textContent = S.user; else askName();
 } catch(e){
 $('#loadingMsg').innerHTML = `불러오지 못했습니다.<br><small>${esc(e.message)}</small><br><br><button class="btn primary" onclick="location.reload()">다시 시도</button>`;

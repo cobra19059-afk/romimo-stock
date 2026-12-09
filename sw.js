@@ -1,5 +1,5 @@
 // 로미모 재고관리 — 화면 파일 캐시 (데이터는 항상 서버에서 받아옵니다)
-const CACHE = 'romimo-stock-v1';
+const CACHE = 'romimo-stock-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
